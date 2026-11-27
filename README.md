@@ -1,5 +1,7 @@
 # skillmgr — 跨设备 AI Agent Skill 同步管理
 
+**简体中文** | [English](README.en.md)
+
 以 Git 仓库作为中心权威源，统一管理、审查并同步多个 AI Coding Agent 的 Skill（支持多设备协作、本地修改保护、左右分栏 Diff 对比与可选 Git 上游更新源）。
 
 
@@ -28,6 +30,40 @@
 - **本地使用统计可视化 & 一键瘦身**：
   - 只读增量解析 10 家 Agent 本地会话日志（ZCode SQLite、Claude/Obsidian/Qoder/WorkBuddy JSONL、Codex `.zst`、DSH `.zstd`、QwenPaw 对话日志、Antigravity transcript），自动归并 frontmatter 别名，不上传任何隐私对话内容。
   - Dashboard 提供活跃度分布环形图、近 30 天调用趋势图、各 Agent 利用率对比、高频主力 Top 12 排行，并支持按 0 次使用 / 超过 30 天未用筛选后**一键勾选卸载瘦身**（中心仓库完好保留）。
+
+## 界面预览
+
+以下为实际运行截图。设备名称、本机路径、其他设备部署标记及侧栏同步摘要已遮盖，图片元数据已清除；可见的汇总统计和公开 Skill 信息仅用于功能展示，不代表仓库附带这些 Skill 或个人数据。点击图片可查看原尺寸。当前 Dashboard 界面以中文为主。
+
+### 使用概览与统计
+
+查看 Skill 活跃度、近 30 天调用趋势、各 Agent 利用率及高频 Skill，并筛选低频项进行卸载瘦身。
+
+![使用概览与本地统计](docs/images/dashboard-overview.png)
+
+### Skill 仓库
+
+按分类和更新源筛选 Skill，查看部署状态，批量部署并检查 Git 上游更新。
+
+![Skill 仓库与部署状态](docs/images/skill-library.png)
+
+### 上游更新对比
+
+应用更新前逐文件查看左右分栏 Diff，也可切换统一视图或仅对齐上游 commit。
+
+![上游更新的左右分栏对比](docs/images/upstream-diff.png)
+
+### Agent 管理
+
+从单个 Agent 的视角管理已装和未装 Skill，安全更新，或从其他 Agent 镜像同步。
+
+![按 Agent 管理已安装 Skill](docs/images/agent-management.png)
+
+### 本地修改与冲突处理
+
+对比仓库和本机的受管文件，选择以本地为准、以仓库为准，或暂不管理。
+
+![本地修改的对比与处理](docs/images/local-diff.png)
 
 ## 目录结构
 
