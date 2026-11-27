@@ -564,6 +564,145 @@
                  padding: 12px 16px; background: var(--bg2); border: 1px solid var(--border);
                  border-radius: 10px; margin-bottom: 12px; }
 
+  /* 3D Coverflow Skill Card Deck (Immersive Viewport Sizing) */
+  .skill-deck-wrap { margin-bottom: 8px; }
+  .skill-deck-stage { position: relative; height: clamp(560px, calc(100vh - 280px), 800px);
+                      perspective: 1800px; overflow: hidden; outline: none; border-radius: 16px; }
+  .skill-deck-card { position: absolute; top: 12px; left: 50%;
+                     width: min(1320px, calc(100% - 136px));
+                     height: calc(100% - 26px);
+                     margin-left: calc(min(1320px, calc(100% - 136px)) / -2);
+                     background: var(--bg2); border: 1px solid var(--border); border-radius: 16px;
+                     transform-style: preserve-3d; will-change: transform, opacity, filter;
+                     transition: transform .52s cubic-bezier(0.22, 1, 0.36, 1),
+                                 opacity .42s cubic-bezier(0.22, 1, 0.36, 1),
+                                 filter .42s ease, box-shadow .42s ease, border-color .25s ease; }
+  .skill-deck-card[data-offset="0"] {
+    transform: translate3d(0, 0, 0) scale(1) rotateY(0deg);
+    opacity: 1; z-index: 30; filter: blur(0px);
+    border-color: rgba(217, 119, 87, .55);
+    box-shadow: 0 20px 52px rgba(20, 20, 19, .09), 0 3px 12px rgba(217, 119, 87, .1);
+    pointer-events: auto;
+  }
+  .skill-deck-card[data-offset="-1"] {
+    transform: translate3d(-62%, 10px, -190px) scale(0.86) rotateY(13deg);
+    opacity: .5; z-index: 20; filter: blur(.7px);
+    box-shadow: 0 8px 24px rgba(20, 20, 19, .05); cursor: pointer;
+  }
+  .skill-deck-card[data-offset="1"] {
+    transform: translate3d(62%, 10px, -190px) scale(0.86) rotateY(-13deg);
+    opacity: .5; z-index: 20; filter: blur(.7px);
+    box-shadow: 0 8px 24px rgba(20, 20, 19, .05); cursor: pointer;
+  }
+  .skill-deck-card[data-offset="-1"]:hover,
+  .skill-deck-card[data-offset="1"]:hover {
+    opacity: .78; filter: blur(0px); border-color: rgba(217, 119, 87, .35);
+  }
+  .skill-deck-card[data-offset="-2"] {
+    transform: translate3d(-98%, 18px, -340px) scale(0.74) rotateY(20deg);
+    opacity: 0; z-index: 10; pointer-events: none;
+  }
+  .skill-deck-card[data-offset="2"] {
+    transform: translate3d(98%, 18px, -340px) scale(0.74) rotateY(-20deg);
+    opacity: 0; z-index: 10; pointer-events: none;
+  }
+  .skill-deck-card:not([data-offset="0"]) .deck-card-grid { pointer-events: none; }
+
+  .deck-card-grid { display: grid; grid-template-columns: minmax(340px, 38%) minmax(0, 62%);
+                    height: 100%; border-radius: 15px; overflow: hidden; }
+  .deck-left { display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+               padding: 24px 26px; border-right: 1px solid var(--border); background: var(--bg2);
+               min-width: 0; height: 100%; overflow: hidden; }
+  .deck-left-scroll { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column;
+                      gap: 15px; padding-right: 6px; overscroll-behavior: contain;
+                      scrollbar-width: thin; scrollbar-color: #d6d3c7 transparent; }
+  .deck-left-scroll::-webkit-scrollbar { width: 5px; }
+  .deck-left-scroll::-webkit-scrollbar-thumb { background: #d6d3c7; border-radius: 999px; }
+  .deck-card-head { display: flex; align-items: flex-start; gap: 10px; }
+  .deck-card-title { font-family: 'Poppins', Arial, sans-serif; font-size: 20px; font-weight: 700;
+                     color: var(--orange); line-height: 1.28; word-break: break-word; }
+  .deck-card-ver { font-family: 'Poppins', Arial, sans-serif; font-size: 12px; font-weight: 400;
+                   color: var(--mid-gray); margin-left: 6px; }
+  .deck-card-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 7px;
+                    font-family: 'Poppins', Arial, sans-serif; font-size: 11.5px; color: var(--text2); }
+  .deck-card-desc { font-size: 13.5px; line-height: 1.7; color: var(--text); opacity: .9; }
+  .deck-source-box { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+                     padding: 10px 13px; border-radius: 10px; background: var(--bg);
+                     border: 1px solid var(--border); font-family: 'Poppins', Arial, sans-serif; }
+  .deck-source-label { font-size: 10px; color: var(--mid-gray); text-transform: uppercase; letter-spacing: .6px; }
+  .deck-source-repo { font-family: 'SF Mono', 'Consolas', monospace; font-size: 12px; color: var(--blue);
+                      text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; margin-top: 2px; }
+  .deck-source-repo:hover { text-decoration: underline; }
+  .deck-section-label { font-family: 'Poppins', Arial, sans-serif; font-size: 11.5px; color: var(--text2);
+                        display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; }
+  .deck-left-foot { padding-top: 12px; border-top: 1px solid var(--border); display: flex;
+                    flex-direction: column; gap: 8px; flex-shrink: 0; }
+  .deck-actions { display: flex; align-items: center; gap: 8px; }
+
+  .deck-right { display: flex; flex-direction: column; background: var(--bg); min-width: 0;
+                height: 100%; overflow: hidden; }
+  .deck-md-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+                 padding: 11px 18px; background: rgba(240, 239, 232, .75);
+                 border-bottom: 1px solid var(--border); flex-shrink: 0;
+                 font-family: 'Poppins', Arial, sans-serif; font-size: 12px; }
+  .deck-md-filename { font-family: 'SF Mono', 'Consolas', monospace; font-weight: 600; color: var(--text); }
+  .deck-md-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 24px;
+                    font-family: 'SF Mono', 'Consolas', monospace; font-size: 13px; line-height: 1.72;
+                    overscroll-behavior: contain; user-select: text;
+                    scrollbar-width: thin; scrollbar-color: #d6d3c7 transparent; }
+  .deck-md-scroll::-webkit-scrollbar { width: 7px; }
+  .deck-md-scroll::-webkit-scrollbar-track { background: transparent; }
+  .deck-md-scroll::-webkit-scrollbar-thumb { background: #d6d3c7; border-radius: 999px; }
+  .deck-md-scroll::-webkit-scrollbar-thumb:hover { background: var(--mid-gray); }
+  .deck-md-line { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .deck-md-line.fm-delim { color: var(--mid-gray); }
+  .deck-md-line.fm { color: #5b7142; }
+  .deck-md-line.heading { color: var(--orange); font-weight: 600; margin-top: 6px; }
+  .deck-md-line.fence { color: var(--blue); }
+  .deck-md-line.code { color: var(--text); background: rgba(240, 239, 232, .85); padding: 1px 6px; border-radius: 3px; }
+  .deck-md-line.bullet { color: var(--text); }
+  .deck-md-line.plain { color: #47453f; }
+
+  .deck-nav-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 40;
+                    width: 44px; height: 44px; border-radius: 999px;
+                    background: rgba(255, 255, 255, .95); border: 1px solid var(--border);
+                    color: var(--text); font-family: 'Poppins', Arial, sans-serif; font-size: 22px;
+                    line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center;
+                    box-shadow: 0 6px 20px rgba(20, 20, 19, .1); transition: all .16s ease; }
+  .deck-nav-arrow:hover:not(:disabled) { border-color: var(--orange); color: var(--orange);
+                                         transform: translateY(-50%) scale(1.07); }
+  .deck-nav-arrow:disabled { opacity: .3; cursor: not-allowed; }
+  .deck-nav-arrow.prev { left: 12px; }
+  .deck-nav-arrow.next { right: 12px; }
+
+  .deck-scrubber-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px;
+                       flex-wrap: wrap; padding: 10px 16px; margin-top: 6px;
+                       background: var(--bg2); border: 1px solid var(--border); border-radius: 10px;
+                       font-family: 'Poppins', Arial, sans-serif; font-size: 12px; }
+  .deck-range { -webkit-appearance: none; appearance: none; height: 5px; border-radius: 999px;
+                background: var(--border); outline: none; cursor: pointer; flex: 1; min-width: 120px; }
+  .deck-range::-webkit-slider-thumb { -webkit-appearance: none; width: 15px; height: 15px;
+                                      border-radius: 999px; background: var(--orange);
+                                      border: 2px solid #fff; box-shadow: 0 1px 4px rgba(20,20,19,.24);
+                                      cursor: pointer; }
+  .deck-dots { display: flex; align-items: center; gap: 5px; }
+  .deck-dot { height: 7px; width: 7px; border-radius: 999px; border: none; padding: 0;
+              background: #d8d5c9; cursor: pointer; transition: all .22s ease; }
+  .deck-dot.active { width: 22px; background: var(--orange); }
+  .deck-hints { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--mid-gray); }
+  .deck-kbd { padding: 1px 6px; border-radius: 4px; background: var(--bg); border: 1px solid var(--border);
+              color: var(--text2); font-size: 10.5px; }
+
+  @media (max-width: 960px) {
+    .skill-deck-stage { height: 600px; }
+    .skill-deck-card { width: calc(100% - 20px); margin-left: calc((100% - 20px) / -2); height: 576px; }
+    .deck-card-grid { grid-template-columns: 1fr; grid-template-rows: auto minmax(180px, 1fr); }
+    .deck-left { border-right: none; border-bottom: 1px solid var(--border); max-height: 320px; }
+    .deck-nav-arrow { top: 24px; transform: none; width: 32px; height: 32px; }
+    .deck-nav-arrow:hover:not(:disabled) { transform: scale(1.05); }
+    .deck-hints { display: none; }
+  }
+
   .modal h3 { font-family: 'Poppins', Arial, sans-serif; font-size: 16px; font-weight: 600;
               margin-bottom: 16px; }
   .modal-agents { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
@@ -742,6 +881,12 @@
             中心仓库共 <strong style="color:var(--text)" x-text="skills.length"></strong> 个 Skill — 勾选后部署到指定 Agent，或点击本机状态标签单独安装/卸载
           </div>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap">
+            <div class="seg-tabs" role="tablist" aria-label="Skill 仓库展示模式">
+              <button class="seg-tab" :class="{ active: skillViewMode==='cards' }"
+                      @click="setSkillViewMode('cards')">卡片画廊</button>
+              <button class="seg-tab" :class="{ active: skillViewMode==='table' }"
+                      @click="setSkillViewMode('table')">经典列表</button>
+            </div>
             <button class="btn" @click="syncMeta()" :disabled="syncing">Sync Meta</button>
             <button class="btn btn-deploy" @click="checkAllUpstreams()"
                     :disabled="syncing || upstreamChecking || gitSourceCount === 0"
@@ -756,19 +901,19 @@
           </div>
         </div>
         <div class="filter-bar" style="flex-wrap:wrap">
-          <input type="text" class="search-input" placeholder="搜索 skill..." x-model="skillSearch">
+          <input type="text" class="search-input" placeholder="搜索 skill..." x-model="skillSearch" @input="onSkillFilterChange()">
           <div class="cat-bar" style="margin:0; gap:6px">
             <span class="status-chip" :class="{ active: sourceFilter==='all' }"
-                  @click="sourceFilter='all'">全部来源</span>
+                  @click="sourceFilter='all'; onSkillFilterChange()">全部来源</span>
             <span class="status-chip" :class="{ active: sourceFilter==='git' }"
-                  @click="sourceFilter='git'"
+                  @click="sourceFilter='git'; onSkillFilterChange()"
                   x-text="`Git 上游 (${gitSourceCount})`"></span>
             <span class="status-chip" :class="{ active: sourceFilter==='updates' }"
-                  @click="sourceFilter='updates'"
+                  @click="sourceFilter='updates'; onSkillFilterChange()"
                   x-show="upstreamUpdateCount > 0"
                   x-text="`上游有新版 (${upstreamUpdateCount})`"></span>
             <span class="status-chip" :class="{ active: sourceFilter==='manual' }"
-                  @click="sourceFilter='manual'"
+                  @click="sourceFilter='manual'; onSkillFilterChange()"
                   x-text="`本地维护 (${manualSourceCount})`"></span>
           </div>
           <div style="margin-left:auto; display:flex; gap:10px; align-items:center">
@@ -780,18 +925,256 @@
         </div>
         <div class="cat-bar">
           <span class="cat-chip" :class="!activeCategory ? 'active' : ''"
-                @click="activeCategory=''" x-text="'全部 (' + skills.length + ')'"></span>
+                @click="activeCategory=''; onSkillFilterChange()" x-text="'全部 (' + skills.length + ')'"></span>
           <template x-for="c in categories" :key="c.name">
             <span class="cat-chip" :class="activeCategory===c.name ? 'active' : ''"
-                  @click="activeCategory = activeCategory===c.name ? '' : c.name"
+                  @click="activeCategory = activeCategory===c.name ? '' : c.name; onSkillFilterChange()"
                   x-text="c.name + ' (' + c.count + ')'"></span>
           </template>
           <span x-show="uncategorizedCount > 0" class="cat-chip"
                 :class="activeCategory==='__none__' ? 'active' : ''"
-                @click="activeCategory = activeCategory==='__none__' ? '' : '__none__'"
+                @click="activeCategory = activeCategory==='__none__' ? '' : '__none__'; onSkillFilterChange()"
                 x-text="'未分类 (' + uncategorizedCount + ')'"></span>
         </div>
-        <div class="matrix-wrapper" style="margin-bottom:24px">
+
+        <!-- 3D Skill Card Deck Mode -->
+        <div class="skill-deck-wrap" x-show="skillViewMode === 'cards'" @keydown.window="handleDeckKeydown($event)">
+          <template x-if="filteredSkills.length === 0">
+            <div class="agent-empty-card">
+              <div class="agent-empty-title" x-text="skills.length === 0 ? '中心仓库暂无 Skill' : '当前筛选下没有匹配的 Skill'"></div>
+              <div class="agent-empty-desc">
+                <span x-show="skills.length === 0">可点击右上角 Scan &amp; Import 扫描本机 Agent 导入，或运行 <code>skillmgr scan</code></span>
+                <span x-show="skills.length > 0">试试清空搜索关键词或切换其他分类 / 来源筛选。</span>
+              </div>
+            </div>
+          </template>
+
+          <template x-if="filteredSkills.length > 0">
+            <div>
+              <div class="skill-deck-stage" tabindex="0" @wheel="handleDeckWheel($event)"
+                   title="滚轮或键盘 ← → 切换卡片；右侧 SKILL.md 区域支持独立滚动">
+                <button type="button" class="deck-nav-arrow prev" aria-label="上一张"
+                        :disabled="safeDeckIdx <= 0" @click="deckGo(safeDeckIdx - 1)">‹</button>
+
+                <template x-for="card in visibleDeckCards" :key="card.skill.name">
+                  <article class="skill-deck-card" :data-offset="String(card.offset)"
+                           @click="card.offset !== 0 && deckGo(card.idx)">
+                    <div class="deck-card-grid">
+                      <!-- 左栏：元数据、更新源、Agent 芯片与操作 -->
+                      <div class="deck-left">
+                        <div class="deck-left-scroll">
+                          <div class="deck-card-head">
+                            <input type="checkbox" class="skill-checkbox" style="margin-top:4px"
+                                   :checked="selectedSkills.includes(card.skill.name)"
+                                   @change="toggleSkillSelect(card.skill.name, $event.target.checked)">
+                            <div style="min-width:0; flex:1">
+                              <div>
+                                <span class="deck-card-title" x-text="card.skill.name"></span>
+                                <span class="deck-card-ver" x-text="'v' + card.skill.version"></span>
+                              </div>
+                              <div class="deck-card-meta">
+                                <template x-if="editingCategory !== card.skill.name">
+                                  <span class="cat-badge" :class="(card.skill.category||'').trim() ? '' : 'empty'"
+                                        @click="editingCategory = card.skill.name" title="点击修改分类"
+                                        x-text="(card.skill.category||'').trim() || '未分类'"></span>
+                                </template>
+                                <template x-if="editingCategory === card.skill.name">
+                                  <select class="cat-select" @change="onCategorySelect(card.skill.name, $event.target.value)"
+                                          @keydown.escape="editingCategory = null"
+                                          @blur="editingCategory = null">
+                                    <option value="" :selected="!(card.skill.category||'').trim()">未分类</option>
+                                    <template x-for="c in categories" :key="c.name">
+                                      <option :value="c.name" :selected="(card.skill.category||'').trim()===c.name" x-text="c.name"></option>
+                                    </template>
+                                    <option value="__new__">+ 新分类…</option>
+                                  </select>
+                                </template>
+                                <span :title="formatDateTime(card.skill.last_updated_at)"
+                                      x-text="formatRelativeTime(card.skill.last_updated_at)"></span>
+                                <span x-show="getSkillUsageBadge(card.skill.name)"
+                                      style="color:var(--green); font-weight:500"
+                                      x-text="'· ' + getSkillUsageBadge(card.skill.name)"></span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div class="deck-card-desc" x-text="card.skill.description || '暂无描述'"></div>
+
+                          <!-- 更新源 -->
+                          <div class="deck-source-box">
+                            <div style="min-width:0; flex:1">
+                              <div class="deck-source-label">更新源</div>
+                              <template x-if="!card.skill.source || card.skill.source.type === 'manual'">
+                                <span style="font-size:11.5px; color:var(--text2)">本地维护（点击绑定 Git 上游）</span>
+                              </template>
+                              <template x-if="card.skill.source && (card.skill.source.type === 'clawhub' || card.skill.source.type === 'skillhub')">
+                                <span style="font-size:11.5px; color:var(--blue)"
+                                      x-text="card.skill.source.type + (card.skill.source.version ? ' v' + card.skill.source.version : '')"></span>
+                              </template>
+                              <template x-if="card.skill.source && card.skill.source.type === 'git'">
+                                <a class="deck-source-repo" :href="card.skill.source.url" target="_blank" rel="noopener"
+                                   :title="card.skill.source.url + (card.skill.source.subdir ? ' / ' + card.skill.source.subdir : '')"
+                                   x-text="shortRepoUrl(card.skill.source.url)"></a>
+                              </template>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:4px; flex-shrink:0">
+                              <template x-if="!card.skill.source || card.skill.source.type === 'manual'">
+                                <span class="deploy-chip ignored" style="font-style:normal"
+                                      @click="openSourceModal(card.skill)">绑定源</span>
+                              </template>
+                              <template x-if="card.skill.source && (card.skill.source.type === 'clawhub' || card.skill.source.type === 'skillhub')">
+                                <span class="deploy-chip local" @click="openSourceModal(card.skill)">编辑</span>
+                              </template>
+                              <template x-if="card.skill.source && card.skill.source.type === 'git'">
+                                <span style="display:inline-flex; align-items:center; gap:4px">
+                                  <template x-if="upstreamStatus(card.skill.name) === 'update_available'">
+                                    <span class="deploy-chip outdated" @click="openUpstreamDiff(card.skill.name)"
+                                          :title="upstreamHint(card.skill.name)">上游有新版 ↑</span>
+                                  </template>
+                                  <template x-if="upstreamStatus(card.skill.name) === 'up_to_date'">
+                                    <span class="deploy-chip installed" @click="checkSingleUpstream(card.skill.name)"
+                                          :title="upstreamHint(card.skill.name) + '（点击重检）'">最新 ✓</span>
+                                  </template>
+                                  <template x-if="upstreamStatus(card.skill.name) === 'untracked_commit'">
+                                    <span class="deploy-chip modified" @click="openUpstreamDiff(card.skill.name)"
+                                          :title="upstreamHint(card.skill.name)">对比 / 对齐</span>
+                                  </template>
+                                  <template x-if="upstreamStatus(card.skill.name) === 'error'">
+                                    <span class="deploy-chip conflict" @click="checkSingleUpstream(card.skill.name)"
+                                          :title="upstreamHint(card.skill.name) + '（点击重试）'">检查失败</span>
+                                  </template>
+                                  <template x-if="!upstreamStatus(card.skill.name)">
+                                    <span class="deploy-chip missing" @click="checkSingleUpstream(card.skill.name)">检查上游</span>
+                                  </template>
+                                  <button class="scan-agent-ignore" @click="openSourceModal(card.skill)" title="编辑上游源配置">✎</button>
+                                </span>
+                              </template>
+                            </div>
+                          </div>
+
+                          <!-- 本机 Agent 状态矩阵 -->
+                          <div>
+                            <div class="deck-section-label">
+                              <span>本机 Agent 状态（点击快捷装/卸或看 Diff）</span>
+                              <span style="color:var(--green); font-weight:600"
+                                    x-text="`${getInstalledAgentsForSkill(card.skill.name).length}/${enabledAgents.length}`"></span>
+                            </div>
+                            <div class="deploy-map" style="max-width:none">
+                              <template x-for="item in getLocalStatus(card.skill.name)" :key="item.agent">
+                                <span class="deploy-chip" :class="item.cls"
+                                      @click="handleLocalChipClick(card.skill.name, item)"
+                                      :title="item.title" x-text="item.label"></span>
+                              </template>
+                            </div>
+                          </div>
+
+                          <!-- 其他设备部署 -->
+                          <div>
+                            <div class="deck-section-label"><span>其他设备部署</span></div>
+                            <div class="deploy-map" style="max-width:none">
+                              <template x-for="item in getRemoteDeployments(card.skill.name)" :key="item.key">
+                                <span class="deploy-chip local" x-text="item.label"></span>
+                              </template>
+                              <span x-show="getRemoteDeployments(card.skill.name).length === 0"
+                                    style="color:var(--mid-gray); font-size:11px">其他设备无部署报告</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- 卡片底部操作按钮 -->
+                        <div class="deck-left-foot">
+                          <div class="deck-actions">
+                            <button class="btn btn-sm btn-primary" style="flex:1; justify-content:center"
+                                    :disabled="syncing"
+                                    @click="openDeploySingleSkill(card.skill.name)">
+                              部署到 Agent
+                            </button>
+                            <button class="btn btn-sm" :disabled="syncing"
+                                    @click="openSourceModal(card.skill)" title="编辑更新源配置">
+                              ✎ 源
+                            </button>
+                            <button class="btn btn-sm btn-danger" :disabled="syncing"
+                                    @click="openDeleteSkillModal([card.skill.name])">
+                              删除
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- 右栏：SKILL.md 原始内容实时阅览区 -->
+                      <div class="deck-right">
+                        <div class="deck-md-bar">
+                          <div style="display:flex; align-items:center; gap:8px; min-width:0">
+                            <span class="deck-md-filename">SKILL.md</span>
+                            <span style="color:var(--mid-gray)"
+                                  x-text="skillContentCache[card.skill.name] && !skillContentCache[card.skill.name].loading ? `${skillContentCache[card.skill.name].lines} 行 · ${skillContentCache[card.skill.name].chars} 字符` : '加载中...'"></span>
+                          </div>
+                          <div style="display:flex; gap:6px; flex-shrink:0">
+                            <button class="btn btn-sm" @click="copySkillMd(card.skill.name)"
+                                    :disabled="!skillContentCache[card.skill.name] || !skillContentCache[card.skill.name].content">
+                              复制全文
+                            </button>
+                            <button class="btn btn-sm" @click="openSkillFullPreview(card.skill.name)"
+                                    :disabled="!skillContentCache[card.skill.name] || !skillContentCache[card.skill.name].content">
+                              放大阅读
+                            </button>
+                          </div>
+                        </div>
+                        <div class="deck-md-scroll">
+                          <template x-if="!skillContentCache[card.skill.name] || skillContentCache[card.skill.name].loading">
+                            <div style="color:var(--mid-gray); padding:24px 0; text-align:center; font-family:'Poppins', Arial, sans-serif">
+                              正在读取 SKILL.md 原文...
+                            </div>
+                          </template>
+                          <template x-if="skillContentCache[card.skill.name] && skillContentCache[card.skill.name].error">
+                            <div style="color:var(--red); padding:16px 0" x-text="skillContentCache[card.skill.name].error"></div>
+                          </template>
+                          <template x-if="skillContentCache[card.skill.name] && !skillContentCache[card.skill.name].loading && !skillContentCache[card.skill.name].error">
+                            <div x-html="skillContentCache[card.skill.name].html"></div>
+                          </template>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                </template>
+
+                <button type="button" class="deck-nav-arrow next" aria-label="下一张"
+                        :disabled="safeDeckIdx >= filteredSkills.length - 1"
+                        @click="deckGo(safeDeckIdx + 1)">›</button>
+              </div>
+
+              <!-- 底部滑块导航条（200 张卡也能瞬间精准跳转） -->
+              <div class="deck-scrubber-bar">
+                <div style="display:flex; align-items:center; gap:8px; min-width:0">
+                  <span class="tag" style="margin:0" x-text="`${safeDeckIdx + 1} / ${filteredSkills.length}`"></span>
+                  <strong style="color:var(--text); max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap"
+                          x-text="activeDeckSkill ? activeDeckSkill.name : ''"></strong>
+                </div>
+
+                <div class="deck-dots" x-show="filteredSkills.length <= 18">
+                  <template x-for="(sk, i) in filteredSkills" :key="sk.name">
+                    <button type="button" class="deck-dot" :class="{ active: i === safeDeckIdx }"
+                            :title="sk.name" @click="deckGo(i)"></button>
+                  </template>
+                </div>
+
+                <input type="range" class="deck-range" min="0"
+                       :max="Math.max(0, filteredSkills.length - 1)"
+                       :value="safeDeckIdx"
+                       @input="deckGo(Number($event.target.value))"
+                       title="拖动滑块快速跳转至任意 Skill 卡片" />
+
+                <div class="deck-hints">
+                  <span class="deck-kbd">滚轮</span>切卡（右栏滚文档）
+                  <span class="deck-kbd">←</span><span class="deck-kbd">→</span>切换
+                  <span class="deck-kbd">Space</span>勾选
+                </div>
+              </div>
+            </div>
+          </template>
+        </div>
+
+        <div class="matrix-wrapper" style="margin-bottom:24px" x-show="skillViewMode === 'table'">
           <table class="matrix">
             <thead>
               <tr>
@@ -921,36 +1304,6 @@
                 <tr><td colspan="8" style="color:var(--text2); text-align:center">
                   <span x-show="skills.length === 0">No skills yet. Run <code>skillmgr scan</code></span>
                   <span x-show="skills.length > 0">无匹配结果</span>
-                </td></tr>
-              </template>
-            </tbody>
-          </table>
-        </div>
-
-        <!-- 本机 Agent 已安装 Skills -->
-        <div class="section-title">本机 Agent Skills</div>
-        <div class="section-desc">本机各 Active Agent 当前已安装的 Skill</div>
-        <div class="matrix-wrapper">
-          <table class="matrix">
-            <thead>
-              <tr><th>Agent</th><th>已安装 Skills</th><th>Count</th></tr>
-            </thead>
-            <tbody>
-              <template x-for="agent in enabledAgents" :key="agent">
-                <tr>
-                  <td style="color:var(--orange); font-weight:500; white-space:nowrap" x-text="agent"></td>
-                  <td>
-                    <template x-for="sk in getSkillsByAgent(agent)" :key="sk">
-                      <span class="tag" x-text="sk"></span>
-                    </template>
-                    <span x-show="getSkillsByAgent(agent).length === 0" style="color:var(--text2); font-size:12px">无已安装 Skill</span>
-                  </td>
-                  <td style="color:var(--text2); white-space:nowrap" x-text="getSkillsByAgent(agent).length"></td>
-                </tr>
-              </template>
-              <template x-if="enabledAgents.length === 0">
-                <tr><td colspan="3" style="color:var(--text2); text-align:center">
-                  未检测到 Active Agent
                 </td></tr>
               </template>
             </tbody>
@@ -2390,6 +2743,8 @@ function dashboard() {
     selectedDevice: null, getSkillName: '', skillSearch: '',
     activeCategory: '', sourceFilter: 'all', editingCategory: null,
     selectedSkills: [],
+    skillViewMode: (typeof localStorage !== 'undefined' && localStorage.getItem('skillmgr_skills_view_mode')) || 'cards',
+    skillDeckIdx: 0, deckWheelLock: 0, skillContentCache: {},
     upstreamCache: {}, upstreamChecking: false,
     sourceModal: { open: false, skillName: '', form: { type: 'manual', url: '', ref: 'main', subdir: '', commit: '', slug: '', version: '', excludeText: '', note: '' } },
     usageData: null, usageLoading: false, usageError: '',
@@ -2673,6 +3028,185 @@ function dashboard() {
       this.mobileNavOpen = false;
       if (v === 'agents') this.ensureAgentViewAgent();
       if (v === 'usage' && !this.usageData && !this.usageLoading) this.loadUsage(false);
+      if (v === 'skills' && this.skillViewMode === 'cards') this.$nextTick(() => this.prefetchDeckContents());
+    },
+
+    // ---- 3D Skill 卡片画廊与 SKILL.md 懒加载 ----
+    setSkillViewMode(mode) {
+      this.skillViewMode = mode;
+      try { localStorage.setItem('skillmgr_skills_view_mode', mode); } catch (_) {}
+      if (mode === 'cards') this.$nextTick(() => this.prefetchDeckContents());
+    },
+    onSkillFilterChange() {
+      this.skillDeckIdx = 0;
+      if (this.skillViewMode === 'cards') this.$nextTick(() => this.prefetchDeckContents());
+    },
+    get safeDeckIdx() {
+      const len = this.filteredSkills.length;
+      if (len === 0) return 0;
+      return Math.max(0, Math.min(len - 1, this.skillDeckIdx));
+    },
+    get activeDeckSkill() {
+      return this.filteredSkills[this.safeDeckIdx] || null;
+    },
+    get visibleDeckCards() {
+      const list = this.filteredSkills;
+      const cur = this.safeDeckIdx;
+      const out = [];
+      const start = Math.max(0, cur - 2);
+      const end = Math.min(list.length - 1, cur + 2);
+      for (let i = start; i <= end; i++) {
+        out.push({ skill: list[i], idx: i, offset: i - cur });
+      }
+      return out;
+    },
+    deckGo(idx) {
+      const len = this.filteredSkills.length;
+      if (len === 0) return;
+      const next = Math.max(0, Math.min(len - 1, idx));
+      if (next === this.skillDeckIdx) return;
+      this.editingCategory = null;
+      this.skillDeckIdx = next;
+      this.prefetchDeckContents();
+    },
+    prefetchDeckContents() {
+      const list = this.filteredSkills;
+      if (!list.length) return;
+      const cur = this.safeDeckIdx;
+      for (const i of [cur, cur + 1, cur - 1]) {
+        if (i >= 0 && i < list.length) {
+          this.ensureSkillContent(list[i].name);
+        }
+      }
+    },
+    formatSkillMdHtml(md) {
+      const esc = (s) => String(s || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const lines = String(md || '').replace(/\r\n/g, '\n').split('\n');
+      let inFm = false;
+      let inCode = false;
+      return lines.map((line, i) => {
+        const safe = esc(line) || '&nbsp;';
+        if (i === 0 && line.trim() === '---') {
+          inFm = true;
+          return `<div class="deck-md-line fm-delim">${safe}</div>`;
+        }
+        if (inFm) {
+          if (line.trim() === '---') {
+            inFm = false;
+            return `<div class="deck-md-line fm-delim">${safe}</div>`;
+          }
+          return `<div class="deck-md-line fm">${safe}</div>`;
+        }
+        if (line.trim().startsWith('```')) {
+          inCode = !inCode;
+          return `<div class="deck-md-line fence">${safe}</div>`;
+        }
+        if (inCode) return `<div class="deck-md-line code">${safe}</div>`;
+        if (/^#{1,4}\s/.test(line)) return `<div class="deck-md-line heading">${safe}</div>`;
+        if (/^\s*[-*\d.]+\s/.test(line)) return `<div class="deck-md-line bullet">${safe}</div>`;
+        return `<div class="deck-md-line plain">${safe}</div>`;
+      }).join('');
+    },
+    async ensureSkillContent(name) {
+      if (!name || this.skillContentCache[name]) return;
+      this.skillContentCache = {
+        ...this.skillContentCache,
+        [name]: { loading: true, content: '', html: '', lines: 0, chars: 0, error: '' },
+      };
+      try {
+        const res = await fetch(`/api/skills/${encodeURIComponent(name)}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+        const content = data.content || '';
+        const lines = content ? content.replace(/\r\n/g, '\n').split('\n').length : 0;
+        this.skillContentCache = {
+          ...this.skillContentCache,
+          [name]: {
+            loading: false,
+            content,
+            html: content ? this.formatSkillMdHtml(content) : '<div class="deck-md-line fm-delim">（SKILL.md 内容为空）</div>',
+            lines,
+            chars: content.length,
+            error: '',
+          },
+        };
+      } catch (e) {
+        this.skillContentCache = {
+          ...this.skillContentCache,
+          [name]: { loading: false, content: '', html: '', lines: 0, chars: 0, error: '加载 SKILL.md 失败: ' + e.message },
+        };
+      }
+    },
+    getSkillUsageBadge(skillName) {
+      if (!this.usageData || !this.usageData.by_skill) return '';
+      const found = this.usageData.by_skill.find(x => x.skill_name === skillName);
+      if (!found || !found.total_calls) return '';
+      return `${found.total_sessions} 会话 · ${found.total_calls} 次`;
+    },
+    async copySkillMd(name) {
+      const entry = this.skillContentCache[name];
+      if (!entry || !entry.content) return;
+      try {
+        await navigator.clipboard.writeText(entry.content);
+        this.showToast(`已复制 ${name}/SKILL.md 全文`, 'success');
+      } catch (e) {
+        this.showToast('复制失败，请手动选中复制', 'error');
+      }
+    },
+    openSkillFullPreview(name) {
+      const entry = this.skillContentCache[name];
+      if (!entry) return;
+      this.inspectModal = {
+        open: true,
+        loading: false,
+        skillName: name,
+        agentName: '中心仓库',
+        data: { file_count: 1, files: ['SKILL.md'], content: entry.content || '' },
+        error: '',
+      };
+    },
+    openDeploySingleSkill(name) {
+      this.selectedSkills = [name];
+      this.openDeployModal();
+    },
+    handleDeckWheel(e) {
+      if (this.view !== 'skills' || this.skillViewMode !== 'cards') return;
+      const isHorizontal = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+      const scrollBox = e.target && e.target.closest ? e.target.closest('.deck-md-scroll, .deck-left-scroll') : null;
+      if (scrollBox && !isHorizontal) {
+        const canScroll = scrollBox.scrollHeight > scrollBox.clientHeight + 2;
+        if (canScroll) {
+          const atTop = scrollBox.scrollTop <= 0;
+          const atBottom = scrollBox.scrollTop + scrollBox.clientHeight >= scrollBox.scrollHeight - 2;
+          if ((e.deltaY < 0 && !atTop) || (e.deltaY > 0 && !atBottom)) return;
+        }
+      }
+      const delta = isHorizontal ? e.deltaX : e.deltaY;
+      if (Math.abs(delta) < 6) return;
+      e.preventDefault();
+      const now = Date.now();
+      if (now - this.deckWheelLock < 230) return;
+      this.deckWheelLock = now;
+      this.deckGo(this.safeDeckIdx + (delta > 0 ? 1 : -1));
+    },
+    handleDeckKeydown(e) {
+      if (this.view !== 'skills' || this.skillViewMode !== 'cards') return;
+      if (this.showDeployModal || this.deleteSkillModal.open || this.diffModal.open
+          || this.scanModal.open || this.sourceModal.open || this.inspectModal.open
+          || this.showMirrorModal || this.cleanupModalOpen || this.historyOpen) return;
+      const tag = e.target && e.target.tagName;
+      if (tag && ['INPUT', 'SELECT', 'TEXTAREA'].includes(tag)) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); this.deckGo(this.safeDeckIdx + 1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); this.deckGo(this.safeDeckIdx - 1); }
+      else if (e.key === 'Home') { e.preventDefault(); this.deckGo(0); }
+      else if (e.key === 'End') { e.preventDefault(); this.deckGo(this.filteredSkills.length - 1); }
+      else if (e.key === ' ' && tag !== 'BUTTON') {
+        const cur = this.activeDeckSkill;
+        if (!cur) return;
+        e.preventDefault();
+        this.toggleSkillSelect(cur.name, !this.selectedSkills.includes(cur.name));
+      }
     },
 
     scrollToUsageCleanup(filter = 'unused') {
@@ -2935,6 +3469,10 @@ function dashboard() {
         this.ensureAgentViewAgent();
         this.fetchAgentExtra();
         this.loadForks();
+        this.skillContentCache = {};
+        if (this.view === 'skills' && this.skillViewMode === 'cards') {
+          this.$nextTick(() => this.prefetchDeckContents());
+        }
       } catch (e) {
         this.showToast('Failed to load data: ' + e.message, 'error');
       }

@@ -30,6 +30,7 @@
 
 ## 核心特性
 
+- **Skill 卡片画廊**：用 3D 卡片浏览 Skill 元数据、部署状态和 `SKILL.md`，随时切换回经典列表。
 - **多 Agent 统一管理**：内置支持 `claude`、`codex`、`antigravity`、`dsh`、`qoder`、`qoder-cn`、`trae`、`trae-cn`、`zcode`、`workbuddy`、`obsidian`、`openclaw`、`qwenpaw`、`hermes`、`mimocode` 等适配器，按 Skill 视角或 Agent 视角自由部署、卸载、镜像同步。
 - **本地基线与安全更新**：
   - 在本机 `.skillmgr/deploy-state/` 记录每个 Agent 的部署基线，首次使用自动结合 Git 历史认领已有安装。
@@ -60,6 +61,12 @@
 查看 Skill 活跃度、近 30 天调用趋势、各 Agent 利用率及高频 Skill，并筛选低频项进行卸载瘦身。
 
 ![使用概览与本地统计](docs/images/dashboard-overview.png)
+
+### Skill 卡片画廊
+
+进入 **Skill 仓库 → 卡片画廊**，在居中卡片查看 Skill 的说明、更新源和 Agent 部署状态，右栏按需加载 `SKILL.md`，支持复制全文和放大阅读。用滚轮、左右方向键或进度滑块切换卡片，按空格勾选。搜索、筛选和批量部署同样适用，也可以切回 **经典列表**。
+
+![Skill 卡片画廊与 SKILL.md 阅读栏，使用演示数据](docs/images/skill-card-gallery.png)
 
 ### Skill 仓库
 

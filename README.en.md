@@ -29,6 +29,7 @@ Example: edit a skill in **Claude on A** → scan, review, and import it into A'
 
 ## Features
 
+- **Skill card gallery:** Browse skill metadata, deployment status, and `SKILL.md` in a 3D card view. Switch back to the classic list at any time.
 - **Manage multiple agents:** Built-in adapters for `claude`, `codex`, `antigravity`, `dsh`, `qoder`, `qoder-cn`, `trae`, `trae-cn`, `zcode`, `workbuddy`, `obsidian`, `openclaw`, `qwenpaw`, `hermes`, and `mimocode`. Deploy, uninstall, or mirror skills from either the skill view or the agent view.
 - **Deployment baselines and safe updates:** Local baselines in `.skillmgr/deploy-state/` distinguish up-to-date, update available, locally modified, conflicting, review required, unmanaged, and not installed states. Bulk updates skip protected states rather than silently overwriting local changes. Existing installations can be adopted using Git history.
 - **Protect private files and dependencies:** Deployment and cleanup respect `.env` / `.env.*` files (except example templates), `preserve` rules in `skill.yaml`, and skill-level `.gitignore` rules. Runtime directories such as `node_modules`, `.venv`, and `__pycache__`, symbolic links, Windows junctions, and reserved device names are protected or skipped.
@@ -46,6 +47,12 @@ These screenshots show the running application. Device names, local paths, other
 Inspect activity, 30-day usage trends, per-agent utilization, and frequently used skills. Filter inactive deployments for cleanup.
 
 ![Usage overview and local analytics](docs/images/dashboard-overview.png)
+
+### Skill card gallery
+
+Open **Skill Library → Card Gallery** to browse descriptions, update sources, and agent deployment status. The side pane loads `SKILL.md` on demand and lets you copy the full text or open a larger reader. Navigate with the mouse wheel, arrow keys, or slider, and press Space to select the current card. Search, filters, and batch deployment also work in this view. Use **Classic List** to switch back.
+
+![Skill card gallery and SKILL.md reader with demo data](docs/images/skill-card-gallery.png)
 
 ### Skill library
 
