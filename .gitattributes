@@ -1,0 +1,23 @@
+# Normalize line endings: store all text files as LF in the repo,
+# convert to native (CRLF) on Windows checkout via core.autocrlf.
+* text=auto
+
+# Shell scripts must stay LF even on Windows checkouts.
+*.sh text eol=lf
+*.bash text eol=lf
+
+# Explicit binary markers (safety net for auto-detection).
+*.png binary
+*.gif binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.mp3 binary
+*.mp4 binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary
+*.pdf binary
+*.zip binary

@@ -1,0 +1,55 @@
+# 本机配置模板：请设置唯一设备 ID，并按需启用 Agent。
+# 跨设备同步请先按 README 配置自己的私有 Git origin。
+device:
+  id: my-device
+  name: My device
+  type: terminal
+repo:
+  url: ''
+  branch: main
+agents:
+  qoder:
+    enabled: false
+    skill_path: ~/.qoder/skills
+  qoder-cn:
+    enabled: false
+    skill_path: ~/.qoder-cn/skills
+  claude:
+    enabled: false
+    skill_path: ~/.claude/skills
+  openclaw:
+    enabled: false
+    skill_path: ~/.openclaw/skills
+  qwenpaw:
+    enabled: false
+    skill_path: ~/.qwenpaw/skills
+  hermes:
+    enabled: false
+    skill_path: ~/.hermes/skills
+  trae:
+    enabled: false
+    skill_path: ~/.trae/skills
+  trae-cn:
+    enabled: false
+    skill_path: ~/.trae-cn/skills
+  codex:
+    enabled: false
+    skill_path: ~/.codex/skills
+  obsidian:
+    enabled: false
+    skill_path: ~/.obsidian/skills
+  zcode:
+    enabled: false
+    skill_path: ~/.zcode/skills
+  workbuddy:
+    enabled: false
+    skill_path: ~/.workbuddy/skills
+  mimocode:
+    enabled: false
+    skill_path: ~/.config/mimocode/skills
+  dsh:
+    enabled: false
+    skill_path: ~/.dsh/skills
+  antigravity:
+    enabled: false
+    skill_path: ~/.gemini/config/skills

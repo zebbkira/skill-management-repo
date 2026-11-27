@@ -1,0 +1,14 @@
+"""WorkBuddy Agent 适配器"""
+
+from skillmgr.adapters.base import AgentAdapter
+from skillmgr.models import Skill
+
+
+class WorkbuddyAdapter(AgentAdapter):
+    agent_name = "workbuddy"
+    default_skill_path = "~/.workbuddy/skills"
+    skill_file_ext = ".md"
+
+    def transform_content(self, skill: Skill) -> str:
+        """WorkBuddy 使用标准 markdown 格式，原样输出 skill 内容"""
+        return skill.content

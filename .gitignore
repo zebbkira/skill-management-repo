@@ -1,0 +1,52 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+.venv/
+venv/
+env/
+.env
+*.db
+*.sqlite3
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# 设备配置（每台机器不同，不应同步）
+config.yaml
+
+# Node modules
+node_modules/
+
+# Isolated feature worktrees
+.worktrees/
+
+# Local Web sync history
+.skillmgr/
+
+# ZCode CLI session artifacts
+.zcode/
+
+# Reasonix desktop app generated metadata
+.reasonix/
+
+# Test caches and local outputs
+.pytest_cache/
+.coverage
+htmlcov/
+output/
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+
+# 个人数据：公共工具仓库不提交 Skill 内容或设备报告
+/skills/*
+!/skills/.gitkeep
+/registry/devices/*
+!/registry/devices/.gitkeep

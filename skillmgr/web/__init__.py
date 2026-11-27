@@ -1,0 +1,1 @@
+"""skillmgr web - Web Dashboard"""
