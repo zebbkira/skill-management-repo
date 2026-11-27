@@ -8,6 +8,26 @@
 > 本仓库仅发布管理工具，采用 MIT 许可证，不附带作者个人的 Skill、设备报告或本地配置。
 > `skills/` 与 `registry/devices/` 默认不提交个人数据；导入或扫描后也不会被普通 `git add` 收入。
 
+## 多层同步架构
+
+![skillmgr 多层 Skill 同步架构](docs/images/sync-architecture.zh.png)
+
+每台客户端都有自己的 **本地中心 Skill 仓库** 和多个 **Agent 安装目录**。GitHub 私有数据仓库用于交换 Git 提交；各客户端通过它同步，再按需部署到本机 Agent。CLI 与 Web Dashboard 调用同一套同步引擎和 Agent 适配器。
+
+| 操作 | 数据方向 | 实际行为 |
+| --- | --- | --- |
+| Scan & Import | 本机 Agent → 本地中心仓库 | Web 先预览、再勾选导入；CLI 可回写符合条件的单边本地修改，冲突进入待确认。 |
+| Deploy / 安全更新 | 本地中心仓库 → 选定 Agent | 每个 Agent 独立部署；默认安全批量更新只处理 `outdated`，跳过本地修改、冲突和待确认项。显式部署及指定项更新按用户选择执行。 |
+| Push | 本地 Git 工作副本 → GitHub | 先提交未被忽略的变更，再 `pull --rebase`，成功后推送；Git 冲突或其他失败会中止上传。 |
+| Pull | GitHub → 本地 Git 工作副本 | 拉取并 rebase，只更新本地仓库，随后仍需选择部署或安全更新。`get <skill>` 则组合执行拉取与指定 Skill 部署。 |
+| Report | 本机安装状态 → 本地设备报告 → GitHub | `report` 只生成 `registry/devices/<device-id>.yaml` 快照；启用跟踪并 Push 后，其他客户端 Pull 才能看到。它不会远程安装 Skill。 |
+
+例如：在 **A 的 Claude** 里修改 Skill → A 扫描审核并写回本地中心仓库 → A Push → GitHub → B Pull → B 查看差异并部署 / 安全更新到 **B 的 Codex 或其他 Agent**。设备之间通过 GitHub 交换版本，每个 Agent 的安装集合由所在客户端选择。
+
+本地的 `config.yaml` 保存设备身份和路径，`.skillmgr/` 保存部署基线、忽略状态、同步记录与缓存，均不参与跨设备同步。基线比较的是「上次部署版本 / 当前仓库版本 / 当前 Agent 版本」：仓库单边更新可安全下发，本地修改或双端冲突需要保留并审核；Git rebase 冲突则在 Git 层解决后重试。Agent 镜像同步以源 Agent 的安装集合选择目标项，实际内容仍来自本地中心仓库。
+
+> 图中的 GitHub 是用户自己的**私有数据仓库**，与本项目的公共工具仓库用途不同。公共版本默认忽略个人 `skills/` 和设备报告；启用跨设备共享前，请按下文「私人数据与多设备同步」设置私有工作副本。可选的 Skill 上游 `source` 是另一条内容更新来源：预览后更新本地仓库，再部署和推送。
+
 ## 核心特性
 
 - **多 Agent 统一管理**：内置支持 `claude`、`codex`、`antigravity`、`dsh`、`qoder`、`qoder-cn`、`trae`、`trae-cn`、`zcode`、`workbuddy`、`obsidian`、`openclaw`、`qwenpaw`、`hermes`、`mimocode` 等适配器，按 Skill 视角或 Agent 视角自由部署、卸载、镜像同步。

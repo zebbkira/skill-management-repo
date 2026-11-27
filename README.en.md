@@ -7,6 +7,26 @@ Use a Git repository as the source of truth to organize, review, and sync skills
 > This repository contains the management tool under the MIT license. It does not include the author's personal skills, device reports, or local configuration.
 > Personal data in `skills/` and `registry/devices/` is ignored by default, including after scanning or importing skills.
 
+## Multi-layer sync architecture
+
+![skillmgr multi-layer Skill sync architecture](docs/images/sync-architecture.en.png)
+
+Each client has its own **local central skill repository** and multiple **agent installation directories**. A private GitHub data repository exchanges Git commits between clients; each client then deploys to its own agents as needed. The CLI and Web Dashboard use the same sync engine and agent adapters.
+
+| Operation | Data direction | Behavior |
+| --- | --- | --- |
+| Scan & Import | Local agents → local central repository | The Web flow previews changes before selected imports. The CLI can write back eligible local-only edits; conflicting changes require review. |
+| Deploy / Safe update | Local central repository → selected agents | Deployments are independent per agent. Default safe bulk updates apply only to `outdated` skills and skip local edits, conflicts, and unadopted installs. Explicit deployments and named updates follow the user's selection. |
+| Push | Local Git working copy → GitHub | Commit non-ignored changes, run `pull --rebase`, then push only if successful. Git conflicts or other failures stop the upload. |
+| Pull | GitHub → local Git working copy | Pull and rebase update the local repository only; deployment or a safe update is a separate step. `get <skill>` combines a pull with deployment of that skill. |
+| Report | Installed state → local device report → GitHub | `report` writes a snapshot to `registry/devices/<device-id>.yaml`. Other clients see it after tracking is enabled, it is pushed, and they pull. Reports do not remotely install skills. |
+
+Example: edit a skill in **Claude on A** → scan, review, and import it into A's local repository → A pushes → GitHub → B pulls → B reviews and deploys / safely updates **Codex or other agents on B**. Clients exchange versions through GitHub while independently choosing the skills installed in each agent.
+
+`config.yaml` stores device identity and paths. `.skillmgr/` stores deployment baselines, ignore state, sync records, and caches. Both stay local. Baseline comparison uses the last deployed version, the current repository version, and the current agent version: repository-only updates can be safely deployed, while local edits and skill conflicts are preserved for review. Git rebase conflicts are resolved at the Git layer before retrying. Agent mirroring selects skills from the source agent's installed set; actual deployed content still comes from the local central repository.
+
+> The diagram's GitHub repository is the user's own **private data repository**, with a different purpose from this public tool repository. Personal `skills/` and device reports are ignored in the public version. Follow “Personal data and multi-device sync” below to configure a private working copy. Optional per-skill upstream `source` repositories provide another content input: preview an upstream update, apply it to the local repository, then deploy and push.
+
 ## Features
 
 - **Manage multiple agents:** Built-in adapters for `claude`, `codex`, `antigravity`, `dsh`, `qoder`, `qoder-cn`, `trae`, `trae-cn`, `zcode`, `workbuddy`, `obsidian`, `openclaw`, `qwenpaw`, `hermes`, and `mimocode`. Deploy, uninstall, or mirror skills from either the skill view or the agent view.
