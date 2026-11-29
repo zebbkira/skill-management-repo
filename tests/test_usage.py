@@ -162,6 +162,34 @@ class UsageAnalyticsTests(unittest.TestCase):
         qp_res = usage._parse_qwenpaw_jsonl(qp_file, usage.re.compile(r"(?:active_skills|skills)[/\\]+([A-Za-z0-9_.-]+)", usage.re.I))
         self.assertEqual(1, qp_res["tavily-search"]["calls"])
 
+    def test_antigravity_top_level_tool_calls_and_skill_roots(self):
+        demo_home = self.root / "demo-home"
+        default_root = demo_home / ".gemini" / "config" / "skills"
+        custom_root = self.root / "agent" / "config" / "skills"
+        transcript = demo_home / ".gemini" / "antigravity" / "brain" / "conv-123" / ".system_generated" / "logs" / "transcript.jsonl"
+        transcript.parent.mkdir(parents=True)
+        transcript.write_text(
+            json.dumps({
+                "type": "PLANNER_RESPONSE",
+                "tool_calls": [
+                    {"name": "read_file", "args": {"Path": str(default_root / "default-demo" / "SKILL.md")}},
+                    {"name": "run_command", "args": {"CommandLine": f'cat "{custom_root / "custom-demo" / "SKILL.md"}"'}},
+                    {"name": "read_file", "args": {"Path": str(self.skills_dir / "unused-demo" / "SKILL.md")}},
+                    {"name": "read_file", "args": {"Path": str(self.root / "other" / "config" / "skills" / "wrong-root" / "SKILL.md")}},
+                ],
+            }) + "\n",
+            encoding="utf-8",
+        )
+        with patch.object(usage.Path, "home", return_value=demo_home):
+            supported, _, sources = usage._discover_agent_log_sources("antigravity", custom_root, AppConfig())
+        self.assertTrue(supported)
+        self.assertEqual(1, len(sources))
+        result = usage._parse_file_by_kind(*sources[0])
+        self.assertEqual({"default-demo", "custom-demo"}, set(result))
+        for entry in result.values():
+            self.assertEqual(1, entry["calls"])
+            self.assertEqual(["conv-123"], entry["sessions"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -27,7 +27,7 @@ from skillmgr.sync import agent_installed_skills
 
 USAGE_CACHE_FILE = ROOT_DIR / ".skillmgr" / "usage-cache.json"
 _CACHE_LOCK = threading.RLock()
-_CACHE_VERSION = 1
+_CACHE_VERSION = 2
 
 # 显式调用 skill 的工具名（小写）
 _EXPLICIT_SKILL_TOOLS = frozenset({
@@ -527,8 +527,20 @@ def _parse_antigravity_transcript(file_path: Path, path_regex: re.Pattern[str]) 
         except Exception:
             continue
         ts = _parse_timestamp_sec(obj.get("created_at") or obj.get("timestamp"), fallback_ts)
+
+        # Antigravity 标准格式：PLANNER_RESPONSE 顶层 tool_calls: [{name, args}]
+        tool_calls = obj.get("tool_calls")
+        if isinstance(tool_calls, list):
+            for tc in tool_calls:
+                if not isinstance(tc, dict):
+                    continue
+                t_name = str(tc.get("name") or tc.get("tool_name") or "")
+                t_args = tc.get("args") or tc.get("arguments") or tc.get("input") or tc
+                _extract_from_tool_call(t_name, t_args, path_regex, sid, ts, acc)
+            continue
+
+        # 兼容历史/备选 content 嵌套结构
         content = obj.get("content")
-        # 兼容常见工具调用结构（仅当该条记录包含工具调用或路径参数时提取）
         if isinstance(content, dict):
             tool_name = str(content.get("tool_name") or content.get("name") or obj.get("type") or "")
             if any(k in tool_name.lower() for k in ("read", "view", "tool", "call", "command", "skill")):
@@ -698,7 +710,13 @@ def _discover_agent_log_sources(
 
     if agent_name == "antigravity":
         brain_dir = home / ".gemini" / "antigravity" / "brain"
-        pat = re.compile(r"[/\\]skills[/\\]+([A-Za-z0-9_.-]+)(?:[/\\]+|$)", re.I)
+        # Match the configured root as a whole so unrelated directories with the same suffix do not count.
+        configured_prefix = r"[/\\]+".join(re.escape(part) for part in re.split(r"[/\\]+", str(skill_path)))
+        pat = re.compile(
+            rf"(?:(?<![\w./\\:-]){configured_prefix}|(?<![\w.-])\.gemini[/\\]+(?:config|antigravity)[/\\]+skills)"
+            r"[/\\]+([A-Za-z0-9_.-]+)(?:[/\\]+|$)",
+            re.I,
+        )
         items = []
         if brain_dir.is_dir():
             for f in sorted(brain_dir.glob("*/.system_generated/logs/transcript.jsonl")):
