@@ -36,6 +36,7 @@
   - 在本机 `.skillmgr/deploy-state/` 记录每个 Agent 的部署基线，首次使用自动结合 Git 历史认领已有安装。
   - 精确区分 **已最新 / 有新版 / 本地已改 / 双端冲突 / 待确认 / 暂不管理 / 未安装** 7 种状态。
   - **一键更新**默认只更新「有新版」的项，自动跳过保护本地修改、冲突、待确认与暂不管理的 skill，绝不静默覆盖。
+  - **待确认 & 副本**汇总「有新版」与需要审核的安装项，支持按 Skill 更新多个 Agent，也支持一次同步所有 Agent 上的新版。
 - **私有文件与运行环境安全保护**：
   - 部署与清理自动保护目标端 `.env` / `.env.*`（不含 `.env.example` 等模板）、`skill.yaml` 中的 `preserve` 规则及 skill 内 `.gitignore`（支持前导 `/` 锚定根目录）。
   - 自动跳过并保护 `node_modules`、`.venv`、`__pycache__`、符号链接 / Windows Directory Junction 以及 Windows 保留设备名，不误删依赖也不污染仓库。

@@ -505,6 +505,7 @@ async def api_uninstall(req: UninstallRequest):
 class AgentUpdateRequest(BaseModel):
     skill_names: list[str] | None = None  # None = 更新该 Agent 全部已装 skill
     force: bool = False
+    outdated_only: bool = False
 
 
 @router.post("/agents/{agent_name}/update")
@@ -512,7 +513,11 @@ async def api_agent_update(agent_name: str, req: AgentUpdateRequest):
     """把指定 Agent 已装的 skill 更新到仓库最新版（默认保护本地修改/冲突/待确认/暂不管理）"""
     config = load_config()
     try:
-        if req.force:
+        if req.outdated_only:
+            results = update_agent_skills(
+                agent_name, req.skill_names, config, force=req.force, outdated_only=True
+            )
+        elif req.force:
             results = update_agent_skills(agent_name, req.skill_names, config, force=True)
         else:
             results = update_agent_skills(agent_name, req.skill_names, config)

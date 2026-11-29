@@ -762,7 +762,7 @@
         </svg>
         <span class="nav-label">概览主页</span>
         <span class="nav-badge" x-show="usageData && usageData.summary"
-              x-text="`${usageData.summary.utilization_rate}%`"></span>
+              x-text="usageData?.summary ? `${usageData.summary.utilization_rate}%` : ''"></span>
       </button>
 
       <button class="nav-item" :class="{ active: view==='skills' }" @click="switchView('skills')">
@@ -1548,8 +1548,14 @@
 
         <!-- Review & Forks View -->
         <div x-show="view==='review'">
-          <div class="section-title">待确认 / 本地修改 / 双端冲突</div>
-          <div class="section-desc">以下安装项与中心仓库不一致且默认受「一键更新」保护，可先查看 Diff 再决定以仓库为准、以本地为准或暂不管理</div>
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:8px">
+            <div class="section-title" style="margin-bottom:0">待同步更新 / 待确认 / 本地修改 / 双端冲突</div>
+            <button class="btn btn-sm btn-deploy" x-show="outdatedItems.length > 0"
+                    @click="syncAllOutdated()" :disabled="syncing"
+                    title="仅安全同步所有「有新版」项到本机对应 Agent，自动跳过本地已改/冲突/待确认"
+                    x-text="`一键同步全部有新版 (${outdatedItems.length})`"></button>
+          </div>
+          <div class="section-desc">汇总本机与中心仓库存在差异的所有安装项：「有新版」本地未改动，可安全一键同步；「待确认 / 本地已改 / 双端冲突」默认受保护，建议先查看 Diff 再决定</div>
 
           <div class="filter-bar" style="flex-wrap:wrap">
             <input type="text" class="search-input" placeholder="搜索 skill 或 agent..." x-model="reviewSearch">
@@ -1557,6 +1563,10 @@
               <span class="status-chip" :class="{ active: reviewFilter==='all' }"
                     @click="reviewFilter='all'"
                     x-text="`全部需处理 (${reviewItems.length})`"></span>
+              <span class="status-chip" :class="{ active: reviewFilter==='outdated' }"
+                    @click="reviewFilter='outdated'"
+                    x-show="countByStatus('outdated') > 0 || reviewFilter==='outdated'"
+                    x-text="`有新版 (${countByStatus('outdated')})`"></span>
               <span class="status-chip" :class="{ active: reviewFilter==='unadopted' }"
                     @click="reviewFilter='unadopted'"
                     x-text="`待确认 (${countByStatus('unadopted')})`"></span>
@@ -1589,8 +1599,16 @@
               <div class="review-group">
                 <div class="review-group-head">
                   <span style="color:var(--orange)" x-text="grp.skill_name"></span>
-                  <span style="color:var(--text2); font-size:11px; font-weight:400"
-                        x-text="`${grp.items.length} 个 Agent`"></span>
+                  <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap">
+                    <span style="color:var(--text2); font-size:11px; font-weight:400"
+                          x-text="`${grp.items.length} 个 Agent`"></span>
+                    <button class="btn btn-sm btn-deploy"
+                            x-show="grp.outdatedAgents.length > 0"
+                            @click="syncSkillOutdated(grp.skill_name, grp.outdatedAgents)"
+                            :disabled="syncing"
+                            title="仅将本 Skill 同步到以下状态为「有新版」的 Agent，自动跳过本地已改/冲突项"
+                            x-text="`一键更新全部新版 (${grp.outdatedAgents.length})`"></button>
+                  </div>
                 </div>
                 <template x-for="it in grp.items" :key="it.skill_name + ':' + it.agent_name">
                   <div class="review-row">
@@ -1601,7 +1619,17 @@
                       <button class="btn btn-sm" @click="openAgentDiff(it.skill_name, it.agent_name)" :disabled="syncing">
                         查看 Diff
                       </button>
-                      <template x-if="it.status !== 'ignored'">
+                      <template x-if="it.status === 'outdated'">
+                        <span style="display:inline-flex; gap:6px; flex-wrap:wrap">
+                          <button class="btn btn-sm btn-deploy"
+                                  @click="syncSkillOutdated(it.skill_name, [it.agent_name])"
+                                  :disabled="syncing">更新到最新版</button>
+                          <button class="btn btn-sm"
+                                  @click="resolveSkill(it.skill_name, it.agent_name, 'ignore')"
+                                  :disabled="syncing">暂不管理</button>
+                        </span>
+                      </template>
+                      <template x-if="it.status !== 'ignored' && it.status !== 'outdated'">
                         <span style="display:inline-flex; gap:6px; flex-wrap:wrap">
                           <button class="btn btn-sm btn-deploy"
                                   @click="resolveSkill(it.skill_name, it.agent_name, 'use_repo')"
@@ -1747,7 +1775,7 @@
                        :style="reviewTotalCount > 0 ? 'color:#b8761a' : 'color:var(--green)'"
                        x-text="reviewTotalCount"></div>
                   <div class="usage-kpi-sub">
-                    <span x-text="reviewTotalCount > 0 ? `待确认 ${reviewItems.length} · 副本 ${forks.length}` : '全部与中心仓库对齐 ✓'"></span>
+                    <span x-text="reviewTotalCount > 0 ? `待同步 ${outdatedItems.length} · 待确认 ${reviewItems.length - outdatedItems.length} · 副本 ${forks.length}` : '全部与中心仓库对齐 ✓'"></span>
                     <span x-show="reviewTotalCount > 0">去处理 →</span>
                   </div>
                 </div>
@@ -2777,8 +2805,11 @@ function dashboard() {
     get installedCount() {
       return this.localStatus.filter(s => this.isPresentStatus(s.status)).length;
     },
+    get outdatedItems() {
+      return this.localStatus.filter(s => s.status === 'outdated');
+    },
     get reviewItems() {
-      return this.localStatus.filter(s => ['unadopted', 'modified', 'conflict'].includes(s.status));
+      return this.localStatus.filter(s => ['outdated', 'unadopted', 'modified', 'conflict'].includes(s.status));
     },
     get ignoredItems() {
       return this.localStatus.filter(s => s.status === 'ignored');
@@ -2803,6 +2834,12 @@ function dashboard() {
       if (q) {
         list = list.filter(s => s.skill_name.toLowerCase().includes(q) || s.agent_name.toLowerCase().includes(q));
       }
+      const stOrder = { conflict: 0, modified: 1, unadopted: 2, outdated: 3, ignored: 4 };
+      const outdatedBySkill = new Map();
+      for (const { skill_name, agent_name } of this.outdatedItems) {
+        if (!outdatedBySkill.has(skill_name)) outdatedBySkill.set(skill_name, []);
+        outdatedBySkill.get(skill_name).push(agent_name);
+      }
       const map = new Map();
       for (const item of list) {
         if (!map.has(item.skill_name)) map.set(item.skill_name, []);
@@ -2810,7 +2847,11 @@ function dashboard() {
       }
       return [...map.entries()]
         .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
-        .map(([skill_name, items]) => ({ skill_name, items }));
+        .map(([skill_name, items]) => {
+          const sorted = [...items].sort((a, b) => (stOrder[a.status] ?? 9) - (stOrder[b.status] ?? 9) || a.agent_name.localeCompare(b.agent_name));
+          const outdatedAgents = this.reviewFilter === 'ignored' ? [] : (outdatedBySkill.get(skill_name) || []);
+          return { skill_name, items: sorted, outdatedAgents };
+        });
     },
     get latestSync() { return this.syncHistory[0] || null; },
     get selectedDeviceData() {
@@ -4170,6 +4211,50 @@ function dashboard() {
       const { forkName } = this.diffModal;
       this.closeDiffModal();
       await this.resolveFork(forkName, action);
+    },
+
+    async syncSkillOutdated(skillName, agentNames) {
+      await this.syncOutdatedTargets(new Map(agentNames.map(agent => [agent, [skillName]])));
+    },
+
+    async syncAllOutdated() {
+      const targets = new Map();
+      for (const { skill_name, agent_name } of this.outdatedItems) {
+        if (!targets.has(agent_name)) targets.set(agent_name, []);
+        targets.get(agent_name).push(skill_name);
+      }
+      await this.syncOutdatedTargets(targets);
+    },
+
+    async syncOutdatedTargets(targets) {
+      if (this.syncing || targets.size === 0) return;
+      this.syncing = true;
+      let totalChanged = 0;
+      let skipped = 0;
+      const failed = [];
+      try {
+        for (const [agent, skillNames] of targets) {
+          try {
+            const res = await fetch(`/api/agents/${encodeURIComponent(agent)}/update`, {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ skill_names: skillNames, outdated_only: true })
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            const changed = data.results.filter(r => r.changed).length;
+            totalChanged += changed;
+            skipped += skillNames.length - changed;
+          } catch {
+            failed.push(agent);
+          }
+        }
+        const detail = skipped > 0 ? `，跳过 ${skipped} 项` : '';
+        const errors = failed.length > 0 ? `，同步失败：${failed.join('、')}` : '';
+        this.showToast(`已安全更新 ${totalChanged} 项${detail}${errors}`, failed.length ? 'error' : 'success');
+        await this.refresh();
+      } finally {
+        this.syncing = false;
+      }
     },
 
     async discardIdenticalForks() {

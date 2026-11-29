@@ -249,6 +249,8 @@ def update_agent_skills(
     skill_names: list[str] | None = None,
     config: AppConfig | None = None,
     force: bool = False,
+    *,
+    outdated_only: bool = False,
 ) -> list[tuple[str, bool, str]]:
     """把该 Agent 已装（或指定）的 skill 更新到仓库最新版
 
@@ -258,10 +260,13 @@ def update_agent_skills(
     - 本地已修改 / 双端冲突 / 待确认 / 暂不管理 一律跳过保护，不静默覆盖
     - 仓库外的已装 skill 跳过并在结果中注明
     - 显式指定 skill_names 或 force=True 时强制覆盖部署
+    - outdated_only=True 对指定目标重新检查状态，仅部署 outdated
 
     Returns:
         [(skill_name, changed, message), ...]
     """
+    if outdated_only and force:
+        raise ValueError("outdated_only 不能与 force 同时使用")
     config = config or load_config()
     agent_conf = require_enabled_agent(agent_name, config)
 
@@ -272,14 +277,15 @@ def update_agent_skills(
     if skill_names is None:
         targets = [n for n in installed if n in repo_names]
     else:
-        for name in skill_names:
-            if name not in repo_names:
-                raise ValueError(f"Skill '{name}' 不存在于中心仓库")
-        targets = list(dict.fromkeys(skill_names))  # 指定的名字一律部署（未装则等效安装）
+        targets = list(dict.fromkeys(skill_names))
+        if not outdated_only:
+            for name in targets:
+                if name not in repo_names:
+                    raise ValueError(f"Skill '{name}' 不存在于中心仓库")
 
     results: list[tuple[str, bool, str]] = []
 
-    if skill_names is None and not force:
+    if outdated_only or (skill_names is None and not force):
         adapter = get_adapter(agent_name)()
         target_dir = agent_conf.resolved_path()
         state = load_agent_state(agent_name)
@@ -287,9 +293,15 @@ def update_agent_skills(
         state_dirty = False
 
         for name in targets:
+            if outdated_only and (name not in repo_names or name not in installed):
+                results.append((name, False, f"'{name}' 已不在仓库或未安装，跳过"))
+                continue
             repo_dir = SKILLS_DIR / name
             local_path = resolve_local_skill_path(name, target_dir, adapter.skill_file_ext)
             if local_path is None or not repo_dir.is_dir():
+                if outdated_only:
+                    results.append((name, False, f"'{name}' 无法确认当前版本，跳过"))
+                    continue
                 # 兜底（如单元测试 mock 环境没有真实磁盘目录）
                 changed, msg = deploy_skill_to_agent(name, agent_name, config)
                 results.append((name, changed, msg))
@@ -312,6 +324,9 @@ def update_agent_skills(
             if status == "installed":
                 results.append((name, False, f"'{name}' 在 {agent_name} 中已是最新"))
             elif status == "outdated":
+                if state_dirty:
+                    save_agent_state(state)
+                    state_dirty = False
                 changed, msg = deploy_skill_to_agent(name, agent_name, config)
                 # deploy_skill_to_agent 会直接落盘更新基线，同步刷新内存态避免覆盖回去
                 state = load_agent_state(agent_name)
@@ -323,6 +338,8 @@ def update_agent_skills(
                     False,
                     f"'{name}' 状态为「{label}」，已跳过保护（请在待确认面板查看 diff 后处理）",
                 ))
+            elif outdated_only:
+                results.append((name, False, f"'{name}' 当前状态无法安全更新，跳过"))
             else:
                 changed, msg = deploy_skill_to_agent(name, agent_name, config)
                 state = load_agent_state(agent_name)

@@ -167,6 +167,34 @@ class BaselineScanAndForksTests(unittest.TestCase):
     # ------------------------------------------------------------------
     # 3. 安全「一键更新」：只更 outdated，跳过 modified / conflict / unadopted / ignored
     # ------------------------------------------------------------------
+    def test_selected_safe_update_rechecks_stale_dashboard_targets(self):
+        for name in ("selected", "unselected"):
+            self._create_repo_skill(name, f"# {name} v1\n")
+        self._commit_all("baseline")
+        for agent in ("claude", "codex"):
+            for name in ("selected", "unselected"):
+                sync.deploy_skill_to_agent(name, agent, self.config)
+        for name in ("selected", "unselected"):
+            (self.skills_dir / name / "SKILL.md").write_text(f"# {name} v2\n", encoding="utf-8")
+
+        statuses, _ = sync.get_sync_status(self.config)
+        self.assertTrue(all(item.status == "outdated" for item in statuses))
+        edited = self.agent_b_dir / "selected" / "SKILL.md"
+        edited.write_text("# keep local edit\n", encoding="utf-8")
+        deleted = self.agent_b_dir / "unselected" / "SKILL.md"
+        deleted.unlink()
+
+        results_a = sync.update_agent_skills("claude", ["selected"], self.config, outdated_only=True)
+        results_b = sync.update_agent_skills("codex", ["selected", "unselected"], self.config, outdated_only=True)
+        self.assertEqual([("selected", True)], [(name, changed) for name, changed, _ in results_a])
+        self.assertEqual(
+            [("selected", False), ("unselected", False)], [(name, changed) for name, changed, _ in results_b]
+        )
+        self.assertEqual("# selected v2\n", (self.agent_a_dir / "selected" / "SKILL.md").read_text(encoding="utf-8"))
+        self.assertEqual("# unselected v1\n", (self.agent_a_dir / "unselected" / "SKILL.md").read_text(encoding="utf-8"))
+        self.assertEqual("# keep local edit\n", edited.read_text(encoding="utf-8"))
+        self.assertFalse(deleted.exists())
+
     def test_safe_agent_update_protects_local_changes(self):
         for name in ("s-outdated", "s-modified", "s-conflict", "s-unadopted", "s-ignored"):
             self._create_repo_skill(name, f"# {name} v1\n")

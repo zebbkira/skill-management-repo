@@ -184,6 +184,19 @@ class WebApiTests(IsolatedAsyncioTestCase):
 class AgentViewApiTests(IsolatedAsyncioTestCase):
     @patch("skillmgr.web.api.update_agent_skills")
     @patch("skillmgr.web.api.load_config", return_value=AppConfig())
+    async def test_agent_update_passes_outdated_only_scope(self, config, update):
+        update.return_value = [("demo", False, "双端冲突，已跳过保护")]
+
+        result = await api_agent_update(
+            "codex", AgentUpdateRequest(skill_names=["demo"], outdated_only=True)
+        )
+
+        update.assert_called_once_with("codex", ["demo"], config.return_value, force=False, outdated_only=True)
+        self.assertEqual(1, result["protected_skipped"])
+        self.assertFalse(result["results"][0]["changed"])
+
+    @patch("skillmgr.web.api.update_agent_skills")
+    @patch("skillmgr.web.api.load_config", return_value=AppConfig())
     async def test_agent_update_returns_results(self, _config, update):
         update.return_value = [
             ("demo", True, "已部署"),
